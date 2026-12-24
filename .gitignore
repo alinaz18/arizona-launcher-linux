@@ -3,3 +3,4 @@ __pycache__/
 *.bak*
 dist/
 watchdog-report.md
+.build/

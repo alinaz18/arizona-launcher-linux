@@ -1,0 +1,32 @@
+name: Build macOS app
+
+on:
+  push:
+    branches: [macos-swift]
+  workflow_dispatch:
+
+jobs:
+  app:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build .app
+        run: bash macos/scripts/build.sh
+      - name: Start the app (must keep running)
+        run: |
+          "macos/dist/Arizona Launcher.app/Contents/MacOS/ArizonaLauncher" &
+          pid=$!
+          sleep 10
+          kill -0 $pid
+          kill $pid
+      - name: DMG
+        run: |
+          mkdir dmg
+          cp -R "macos/dist/Arizona Launcher.app" dmg/
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname "Arizona Launcher" -srcfolder dmg -ov -format UDZO Arizona-Launcher-1.1-macOS.dmg
+          hdiutil verify Arizona-Launcher-1.1-macOS.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Arizona-Launcher-macOS-dmg
+          path: Arizona-Launcher-1.1-macOS.dmg
